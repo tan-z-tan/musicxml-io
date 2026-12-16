@@ -720,6 +720,9 @@ export interface StemInfo {
   value: 'up' | 'down' | 'none' | 'double';
   defaultX?: number;
   defaultY?: number;
+  relativeX?: number;
+  /** Positive values lengthen a stem, regardless of its direction. */
+  relativeY?: number;
   /** MusicXML `color` attribute on `<stem>`. */
   color?: Color;
 }

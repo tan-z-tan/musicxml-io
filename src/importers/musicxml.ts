@@ -1679,6 +1679,8 @@ function parseNote(elements: XmlChild[], attrs: Record<string, string>): NoteEnt
           note.stem = { value: stemValue };
           if (elAttrs['default-x']) note.stem.defaultX = parseFloat(elAttrs['default-x']);
           if (elAttrs['default-y']) note.stem.defaultY = parseFloat(elAttrs['default-y']);
+          if (elAttrs['relative-x']) note.stem.relativeX = parseFloat(elAttrs['relative-x']);
+          if (elAttrs['relative-y']) note.stem.relativeY = parseFloat(elAttrs['relative-y']);
           if (elAttrs['color']) note.stem.color = elAttrs['color'];
         }
         break;

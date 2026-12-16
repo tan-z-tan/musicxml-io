@@ -329,3 +329,12 @@ describe('Position attributes: edge cases', () => {
     expect(out).not.toContain('NaN');
   });
 });
+
+it('preserves stem tip offsets together with direction, absolute position and color', () => {
+  const { first, second } = roundtrip(scoreXml(
+    `<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>eighth</type><stem ${POS_XML} color="#334455">down</stem></note>`
+  ));
+  for (const score of [first, second]) {
+    expect(noteOf(score).stem).toEqual({ value: 'down', ...POS, color: '#334455' });
+  }
+});
