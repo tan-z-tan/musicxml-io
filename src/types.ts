@@ -293,6 +293,10 @@ export interface Print {
 }
 
 export interface MeasureNumbering {
+  defaultX?: number;
+  defaultY?: number;
+  relativeX?: number;
+  relativeY?: number;
   value: string;
   system?: 'only-top' | 'only-bottom' | 'all-system-parts' | 'none';
 }
@@ -716,6 +720,9 @@ export interface StemInfo {
   value: 'up' | 'down' | 'none' | 'double';
   defaultX?: number;
   defaultY?: number;
+  relativeX?: number;
+  /** Positive values lengthen a stem, regardless of its direction. */
+  relativeY?: number;
   /** MusicXML `color` attribute on `<stem>`. */
   color?: Color;
 }
@@ -1016,10 +1023,10 @@ export interface OtherNotation extends BaseNotation {
  * position to.
  */
 export type DirectionType =
-  | { kind: 'dynamics'; value?: DynamicsValue; otherDynamics?: string; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; halign?: string; color?: Color }
+  | { kind: 'dynamics'; _id?: string; value?: DynamicsValue; otherDynamics?: string; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; halign?: string; color?: Color }
   | { kind: 'wedge'; type: 'crescendo' | 'diminuendo' | 'stop'; spread?: number; niente?: boolean; lineType?: 'solid' | 'dashed' | 'dotted' | 'wavy'; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; color?: Color }
-  | { kind: 'metronome'; beatUnit: NoteType; perMinute?: number | string; beatUnitDot?: boolean; beatUnit2?: NoteType; beatUnitDot2?: boolean; parentheses?: boolean; printObject?: boolean; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; fontFamily?: string; fontSize?: string; color?: Color }
-  | { kind: 'words'; text: string; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; fontFamily?: string; fontSize?: string; fontStyle?: string; fontWeight?: string; xmlLang?: string; justify?: string; color?: Color; xmlSpace?: string; halign?: string; enclosure?: string; underline?: number; overline?: number; lineThrough?: number }
+  | { kind: 'metronome'; _id?: string; beatUnit: NoteType; perMinute?: number | string; beatUnitDot?: boolean; beatUnit2?: NoteType; beatUnitDot2?: boolean; parentheses?: boolean; printObject?: boolean; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; fontFamily?: string; fontSize?: string; color?: Color }
+  | { kind: 'words'; _id?: string; text: string; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; fontFamily?: string; fontSize?: string; fontStyle?: string; fontWeight?: string; xmlLang?: string; justify?: string; color?: Color; xmlSpace?: string; halign?: string; enclosure?: string; underline?: number; overline?: number; lineThrough?: number }
   | { kind: 'rehearsal'; text: string; enclosure?: string; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; fontSize?: string; fontWeight?: string; color?: Color }
   | { kind: 'segno'; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; color?: Color }
   | { kind: 'coda'; defaultX?: number; defaultY?: number; relativeX?: number; relativeY?: number; color?: Color }

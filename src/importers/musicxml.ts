@@ -1334,6 +1334,7 @@ function parsePrint(elements: XmlChild[], attrs: Record<string, string>): Print 
     if (a['system'] && ['only-top', 'only-bottom', 'all-system-parts', 'none'].includes(a['system'])) {
       measureNumbering.system = a['system'] as MeasureNumbering['system'];
     }
+    assignPosition(measureNumbering, a);
     print.measureNumbering = measureNumbering;
   });
 
@@ -1678,6 +1679,8 @@ function parseNote(elements: XmlChild[], attrs: Record<string, string>): NoteEnt
           note.stem = { value: stemValue };
           if (elAttrs['default-x']) note.stem.defaultX = parseFloat(elAttrs['default-x']);
           if (elAttrs['default-y']) note.stem.defaultY = parseFloat(elAttrs['default-y']);
+          if (elAttrs['relative-x']) note.stem.relativeX = parseFloat(elAttrs['relative-x']);
+          if (elAttrs['relative-y']) note.stem.relativeY = parseFloat(elAttrs['relative-y']);
           if (elAttrs['color']) note.stem.color = elAttrs['color'];
         }
         break;
@@ -2461,6 +2464,7 @@ function parseDirectionTypes(elements: XmlChild[]): DirectionType[] {
     // Dynamics
     if (el.tagName === 'dynamics') {
       const dynAttrs = el.attributes as Record<string, string>;
+      let dynamicsId = dynAttrs['id'];
       const dynContent = el.children;
       const dynamicsValues: DynamicsValue[] = [
         'pppppp', 'ppppp', 'pppp', 'ppp', 'pp', 'p',
@@ -2475,6 +2479,8 @@ function parseDirectionTypes(elements: XmlChild[]): DirectionType[] {
         for (const dv of dynamicsValues) {
           if (dyn.tagName === dv) {
             const result: DirectionType = { kind: 'dynamics', value: dv };
+            if (dynamicsId) result._id = dynamicsId;
+            dynamicsId = '';
             assignPosition(result, dynAttrs);
             if (dynAttrs['halign']) result.halign = dynAttrs['halign'];
             if (dynAttrs['color']) result.color = dynAttrs['color'];
@@ -2488,6 +2494,8 @@ function parseDirectionTypes(elements: XmlChild[]): DirectionType[] {
           const otherDynText = extractText(dyn.children);
           if (otherDynText) {
             const result: DirectionType = { kind: 'dynamics', otherDynamics: otherDynText };
+            if (dynamicsId) result._id = dynamicsId;
+            dynamicsId = '';
             assignPosition(result, dynAttrs);
             if (dynAttrs['halign']) result.halign = dynAttrs['halign'];
             if (dynAttrs['color']) result.color = dynAttrs['color'];
@@ -2558,6 +2566,7 @@ function parseDirectionTypes(elements: XmlChild[]): DirectionType[] {
         }
         if (metAttrs['parentheses'] === 'yes') result.parentheses = true;
         if (metAttrs['print-object'] === 'no') result.printObject = false;
+        if (metAttrs['id']) result._id = metAttrs['id'];
         assignPosition(result, metAttrs);
         if (metAttrs['font-family']) result.fontFamily = metAttrs['font-family'];
         if (metAttrs['font-size']) result.fontSize = metAttrs['font-size'];
@@ -2573,6 +2582,7 @@ function parseDirectionTypes(elements: XmlChild[]): DirectionType[] {
       const text = extractText(el.children, true);
       // Include words even if text is empty - preserve styling info
       const result: DirectionType = { kind: 'words', text: text || '' };
+      if (a['id']) result._id = a['id'];
       assignPosition(result, a);
       if (a['font-family']) result.fontFamily = a['font-family'];
       if (a['font-size']) result.fontSize = a['font-size'];

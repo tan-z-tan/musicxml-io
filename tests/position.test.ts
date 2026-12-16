@@ -85,6 +85,38 @@ function expectPosition(target: unknown): void {
   expect(target).toMatchObject(POS);
 }
 
+describe('Engraving positions and IDs', () => {
+  it('preserves the numbering policy and all four position attributes', () => {
+    const { first, second } = roundtrip(scoreXml(
+      `<print><measure-numbering system="only-top" ${POS_XML}>measure</measure-numbering></print>`
+    ));
+    for (const score of [first, second]) {
+      expect(score.parts[0].measures[0].print?.measureNumbering)
+        .toEqual({ value: 'measure', system: 'only-top', ...POS });
+    }
+  });
+
+  it('keeps IDs on the individual elements of a compound direction', () => {
+    const { first, second } = roundtrip(scoreXml(`<direction>
+      <direction-type><words id="text">Allegro</words></direction-type>
+      <direction-type><metronome id="beat"><beat-unit>quarter</beat-unit><per-minute>120</per-minute></metronome></direction-type>
+      <direction-type><dynamics id="level"><p/></dynamics></direction-type>
+    </direction>`));
+    for (const score of [first, second]) {
+      expect(directionOf(score).directionTypes).toMatchObject([
+        { kind: 'words', _id: 'text' }, { kind: 'metronome', _id: 'beat' }, { kind: 'dynamics', _id: 'level' },
+      ]);
+    }
+  });
+
+  it('does not duplicate a dynamics ID when one container becomes several symbols', () => {
+    const { xml } = roundtrip(scoreXml(
+      '<direction><direction-type><dynamics id="level"><p/><f/></dynamics></direction-type></direction>'
+    ));
+    expect(xml.match(/id="level"/g)).toHaveLength(1);
+  });
+});
+
 describe('Position attributes: direction-type', () => {
   // Every direction-type but <swing> and <scordatura> carries %position.
   const cases: { kind: DirectionType['kind']; body: string }[] = [
@@ -296,4 +328,13 @@ describe('Position attributes: edge cases', () => {
     expect(dirType.defaultY).toBeUndefined();
     expect(out).not.toContain('NaN');
   });
+});
+
+it('preserves stem tip offsets together with direction, absolute position and color', () => {
+  const { first, second } = roundtrip(scoreXml(
+    `<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>eighth</type><stem ${POS_XML} color="#334455">down</stem></note>`
+  ));
+  for (const score of [first, second]) {
+    expect(noteOf(score).stem).toEqual({ value: 'down', ...POS, color: '#334455' });
+  }
 });

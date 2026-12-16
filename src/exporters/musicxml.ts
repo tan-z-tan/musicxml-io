@@ -722,7 +722,7 @@ function serializePrint(print: Print, indent: string, out: string[]): void {
     if (typeof mn === 'string') {
       out.push(`${indent}  <measure-numbering>${escapeXml(mn)}</measure-numbering>`);
     } else {
-      let mnAttrs = '';
+      let mnAttrs = positionAttrs(mn);
       if (mn.system) mnAttrs += ` system="${mn.system}"`;
       out.push(`${indent}  <measure-numbering${mnAttrs}>${escapeXml(mn.value)}</measure-numbering>`);
     }
@@ -1630,6 +1630,7 @@ function serializeDirectionType(dirType: DirectionType, indent: string, out: str
   switch (dirType.kind) {
     case 'dynamics': {
       let dynAttrs = positionAttrs(dirType);
+      if (dirType._id) dynAttrs += ` id="${escapeXml(dirType._id)}"`;
       if (dirType.halign) dynAttrs += ` halign="${dirType.halign}"`;
       dynAttrs += colorAttr(dirType.color);
       out.push(`${indent}  <dynamics${dynAttrs}>`);
@@ -1658,6 +1659,7 @@ function serializeDirectionType(dirType: DirectionType, indent: string, out: str
       let metAttrs = '';
       if (dirType.printObject === false) metAttrs += ' print-object="no"';
       if (dirType.parentheses) metAttrs += ' parentheses="yes"';
+      if (dirType._id) metAttrs += ` id="${escapeXml(dirType._id)}"`;
       metAttrs += positionAttrs(dirType);
       if (dirType.fontFamily) metAttrs += ` font-family="${escapeXml(dirType.fontFamily)}"`;
       if (dirType.fontSize) metAttrs += ` font-size="${escapeXml(dirType.fontSize)}"`;
@@ -1682,6 +1684,7 @@ function serializeDirectionType(dirType: DirectionType, indent: string, out: str
 
     case 'words': {
       let wordAttrs = positionAttrs(dirType);
+      if (dirType._id) wordAttrs += ` id="${escapeXml(dirType._id)}"`;
       if (dirType.fontFamily) wordAttrs += ` font-family="${escapeXml(dirType.fontFamily)}"`;
       if (dirType.fontSize) wordAttrs += ` font-size="${escapeXml(dirType.fontSize)}"`;
       if (dirType.fontStyle) wordAttrs += ` font-style="${escapeXml(dirType.fontStyle)}"`;
